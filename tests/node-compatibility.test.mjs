@@ -15,11 +15,11 @@ test("declared Node support matches the CI major-version matrix", async () => {
   ]);
 
   assert.equal(packageJson.engines.node, ">=20 <26");
-  assert.match(workflow, /node-version: \[20, 22, 24, 25\]/);
+  assert.match(workflow, /node-version: \[20, 21, 22, 24, 25\]/);
 });
 
 test("Node engine range accepts supported majors and rejects outside boundaries", async () => {
   const { engines } = JSON.parse(await fs.readFile("package.json", "utf8"));
-  for (const major of [20, 22, 24, 25]) assert.equal(satisfiesNodeMajor(engines.node, major), true);
+  for (const major of [20, 21, 22, 24, 25]) assert.equal(satisfiesNodeMajor(engines.node, major), true);
   for (const major of [19, 26]) assert.equal(satisfiesNodeMajor(engines.node, major), false);
 });
