@@ -14,8 +14,18 @@ test("declared Node support matches the CI major-version matrix", async () => {
     fs.readFile(".github/workflows/ci.yml", "utf8")
   ]);
 
-  assert.equal(packageJson.engines.node, ">=20 <26");
-  assert.match(workflow, /node-version: \[20, 21, 22, 23, 24\]/);
+  const range = packageJson.engines.node.match(/^>=([0-9]+) <([0-9]+)$/);
+  assert.ok(range, `unexpected engines.node range: ${packageJson.engines.node}`);
+  const supportedMajors = Array.from(
+    { length: Number(range[2]) - Number(range[1]) },
+    (_, index) => Number(range[1]) + index
+  );
+  const matrix = workflow.match(/node-version: \[([^\]]+)\]/);
+  assert.ok(matrix, "CI workflow must declare a Node version matrix");
+  assert.deepEqual(
+    matrix[1].split(",").map((major) => Number(major.trim())),
+    supportedMajors
+  );
 });
 
 test("Node engine range accepts supported majors and rejects outside boundaries", async () => {
